@@ -35,6 +35,7 @@ user-invocable: true
    ```
 
    JWT protection of endpoints is already global (fallback policy in `Program.cs`); check roles with `dostop.PreveriAsync(uporabnikId, id, Vloge.Skrbnik, ...)` when needed.
+   - For a **read endpoint with optional query filters** (e.g. `?od=&do=&clanId=`), bind them with `[FromQuery]` (`DateOnly?`, `int?`), validate the combination in the controller and return `ValidationProblem(ModelState)` with a 400 on invalid input; put the filtering/sorting itself into `backend/Domain/` as a pure method.
 6. **Tests** in `backend.tests/XxxTests.cs` (xUnit): one class per feature, `[Fact]`/`[Theory]`, Slovenian test names in the form `Kaj_SoPogoji_TorejRezultat`. Test domain logic without a database (see `IzracunStanjTests.cs`).
 7. **Verify** (mandatory — commands from AGENTS.md):
    ```bash
