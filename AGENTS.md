@@ -60,6 +60,7 @@ cd frontend && npm run build
 - **Frontend (Vue 3):** `<script setup>`, Slovenian variable/function names; API calls only through the shared axios client in `src/api/*.js`; new pages in `src/views/` + route in `src/router/index.js`; Vuetify components.
 - **Tests:** xUnit in `backend.tests/`, one class per feature (`XxxTests.cs`), test names in Slovenian, pattern `Kaj_SoPogoji_TorejRezultat`.
 - **Comments** in code and config files: short and factual, only what is not obvious from the code itself — no deliberation, no restating the obvious.
+- Never use reserved keywords (`do`, `class`, ...) as C#/JS identifiers; map an external name explicitly instead (e.g. `[FromQuery(Name = "do")] DateOnly? doDatum`).
 - Commit messages and PR descriptions in Slovenian.
 
 ## Rule before submitting changes
