@@ -1,12 +1,12 @@
 #!/bin/sh
-# post_tool hook "format-spremembe": po urejanju izvorne datoteke požene
-# formatter/linter samo na tej datoteki.
+# post_tool hook "format-changed": after a source file is edited, run the
+# formatter/linter only on that file.
 #   frontend/src/**/*.js, *.vue -> eslint --fix
-#   backend/**/*.cs             -> dotnet format backend --include <datoteka>
-#   backend.tests/**/*.cs       -> dotnet format backend.tests --include <datoteka>
-# Na stdin prejme JSON payload hooka; ime datoteke prebere iz tool_input.file_path.
-# Vrne strukturiran JSON z additional_context, če je formatter kaj popravil
-# ali če je poročil napake (tako agent takoj vidi izhod lint/format).
+#   backend/**/*.cs             -> dotnet format backend --include <file>
+#   backend.tests/**/*.cs       -> dotnet format backend.tests --include <file>
+# Reads the JSON hook payload on stdin and takes tool_input.file_path from it.
+# Emits a structured JSON with additional_context when the formatter changed
+# something or reported errors, so the agent immediately sees the lint output.
 
 payload=$(cat)
 file=$(printf '%s' "$payload" | jq -r '.tool_input.file_path // empty')
@@ -21,7 +21,7 @@ case "$file" in
         rc=$?
         if [ "$rc" -ne 0 ] || [ -n "$out" ]; then
           jq -n --arg f "$file" --arg o "$out" \
-            '{hook_specific_output:{additional_context:("[format-spremembe] eslint " + $f + ":\n" + $o)}}'
+            '{hook_specific_output:{additional_context:("[format-changed] eslint " + $f + ":\n" + $o)}}'
         fi
         ;;
     esac
@@ -37,7 +37,7 @@ case "$file" in
         rc=$?
         if [ "$rc" -ne 0 ] || [ -n "$out" ]; then
           jq -n --arg f "$file" --arg o "$out" \
-            '{hook_specific_output:{additional_context:("[format-spremembe] dotnet format " + $f + ":\n" + $o)}}'
+            '{hook_specific_output:{additional_context:("[format-changed] dotnet format " + $f + ":\n" + $o)}}'
         fi
         ;;
     esac

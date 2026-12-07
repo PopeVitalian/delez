@@ -32,10 +32,6 @@ export function pridobiPredlogNakazil(id) {
   return odjemalec.get(`/skupine/${id}/predlog-nakazil`)
 }
 
-export function pridobiMesecniPovzetek(id, leto, mesec) {
-  return odjemalec.get(`/skupine/${id}/povzetek`, { params: { leto, mesec } })
-}
-
 export function pridobiNakazila(id) {
   return odjemalec.get(`/skupine/${id}/nakazila`)
 }

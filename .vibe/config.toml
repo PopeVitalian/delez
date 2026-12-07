@@ -1,8 +1,8 @@
-# Projektna konfiguracija Mistral Vibe za repozitorij Delež.
-# Varnostne omejitve in MCP so opisane v AGENTS.md (razdelka "Varnost" in "MCP").
-# Ta datoteka se naloži samo, če je mapa zaupana (trusted) — glej AGENTS.md.
+# Project configuration of Mistral Vibe for the Delež repository.
+# Security limits and MCP are documented in AGENTS.md ("Security" and "MCP").
+# This file is only loaded when the folder is trusted — see AGENTS.md.
 
-# --- Občutljive datoteke: .env, secrets, zasebni ključi (denylist zmaga pred allowlist) ---
+# --- Sensitive files: .env, secrets, private keys (denylist wins over allowlist) ---
 [tools.read_file]
 allowlist = ["**/.env.example"]
 denylist = [
@@ -53,7 +53,7 @@ denylist = [
   "**/id_ed25519*",
 ]
 
-# --- Nevarni ukazi v shellu (dopolnjuje hook guard.py) ---
+# --- Dangerous shell commands (complements the guard hook) ---
 [tools.bash]
 denylist = [
   "rm -rf *",
@@ -71,10 +71,10 @@ denylist = [
   "dd *of=/dev/*",
 ]
 
-# --- MCP strežnik: GitHub (repozitorij, issueji, PR-ji) ---
-# Žeton se NE shranjuje sem: strežnik prebere GITHUB_PERSONAL_ACCESS_TOKEN
-# iz okolja (izvožena spremenljivka ali ~/.vibe/.env). Enakovredno za
-# druga orodja je konfigurirano v .mcp.json.
+# --- MCP server: GitHub (repository, issues, PRs) ---
+# The token is NOT stored here: the server reads GITHUB_PERSONAL_ACCESS_TOKEN
+# from the environment (an exported variable or ~/.vibe/.env). Equivalent
+# for other tools is configured in .mcp.json.
 [[mcp_servers]]
 name = "github"
 transport = "stdio"

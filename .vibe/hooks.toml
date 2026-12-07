@@ -1,17 +1,17 @@
-# Hooks projekta Delež — podrobnosti v AGENTS.md (razdelek "Varnost").
+# Hooks of the Delež project — see AGENTS.md ("Security") for details.
 
-# Po vsakem uspešnem urejanju datoteke požene formatter/linter samo na
-# spremenjenih datotekah: eslint --fix (frontend/src), dotnet format (backend).
+# After every successful file edit, run the formatter/linter only on the
+# changed files: eslint --fix (frontend/src), dotnet format (backend).
 [[hooks]]
-name = "format-spremembe"
+name = "format-changed"
 type = "post_tool"
 match = "re:edit|write_file"
-command = "sh .vibe/hooks/format-spremembe.sh"
+command = "sh .vibe/hooks/format-changed.sh"
 timeout = 180
-description = "Formatter/linter na spremenjenih datotekah (eslint --fix, dotnet format)"
+description = "Formatter/linter on changed files (eslint --fix, dotnet format)"
 
-# Blokira nevarne ukaze (rm -rf, git push --force, ...) in pisanje v
-# zaščitene datoteke (.env, migracije, .github/workflows, ...).
+# Block dangerous commands (rm -rf, git push --force, ...) and writes to
+# protected files (.env, migrations, .github/workflows, ...).
 [[hooks]]
 name = "guard"
 type = "pre_tool"
@@ -19,4 +19,4 @@ match = "re:bash|process_start|edit|write_file"
 strict = true
 command = "python3 .vibe/hooks/guard.py"
 timeout = 30
-description = "Zavrne nevarne ukaze in pisanje v zaščitene datoteke"
+description = "Deny dangerous commands and writes to protected files"

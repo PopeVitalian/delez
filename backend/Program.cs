@@ -54,7 +54,6 @@ builder.Services.AddScoped<SkupineService>();
 builder.Services.AddScoped<ClaniService>();
 builder.Services.AddScoped<StroskiService>();
 builder.Services.AddScoped<StanjaService>();
-builder.Services.AddScoped<PovzetkiService>();
 builder.Services.AddScoped<NakazilaService>();
 
 builder.Services.AddControllers(options =>
