@@ -43,7 +43,8 @@ cd frontend && npm run build
 │   └── specs/         # feature specs (spec.md, plan.md, tasks.md)
 ├── .agents/skills/    # skills for repeatable procedures (the agent loads them on demand)
 ├── .vibe/             # agent project config: config.toml, hooks.toml, hooks/
-├── .mcp.json          # MCP servers (GitHub) — also readable by other tools
+├── .mcp.json          # MCP servers (GitHub, delez) — also readable by other tools
+├── mcp-server/        # MCP server for agent access to the app via its REST API (Node, stdio) — see mcp-server/README.md
 ├── docker-compose.yml # only the PostgreSQL database
 └── Delez.slnx
 ```
@@ -87,4 +88,7 @@ Dangerous commands the agent must not run: `rm -rf`/`rm -fr`, `git push --force`
 
 ## MCP
 
-`.mcp.json` (and equivalently `[[mcp_servers]]` in `.vibe/config.toml`) configures the **GitHub MCP server** (`@modelcontextprotocol/server-github`) for access to the repository, issues and PRs. Tokens are never written into the config — the server reads `GITHUB_PERSONAL_ACCESS_TOKEN` from an environment variable (e.g. `~/.vibe/.env` or an exported variable).
+`.mcp.json` (and equivalently `[[mcp_servers]]` in `.vibe/config.toml`) configures two MCP servers:
+
+- **github** — `@modelcontextprotocol/server-github` for the repository, issues and PRs; token from the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable, never written into the config.
+- **delez** — `mcp-server/` (build it first: `cd mcp-server && npm install && npm run build`), lets the agent *use* the app through its REST API (8 tools: reads + writes, 2 resources; see `mcp-server/README.md`). Credentials come from the environment variables `DELEZ_API_URL`, `DELEZ_AGENT_EMAIL`, `DELEZ_AGENT_PASSWORD` (dedicated agent account), never from the repo.

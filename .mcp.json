@@ -6,6 +6,15 @@
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
       }
+    },
+    "delez": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "DELEZ_API_URL": "${DELEZ_API_URL}",
+        "DELEZ_AGENT_EMAIL": "${DELEZ_AGENT_EMAIL}",
+        "DELEZ_AGENT_PASSWORD": "${DELEZ_AGENT_PASSWORD}"
+      }
     }
   }
 }
