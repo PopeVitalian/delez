@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """pre_tool hook "guard" (strict): blocks dangerous commands and writes to
-protected files. The lists are documented in AGENTS.md ("Protected files
-and dangerous commands").
-
-Reads the JSON hook payload on stdin. Reports its decision with exit code 0
-and {"decision": "deny", "reason": ...} on stdout. On an internal error it
-exits 0 without a decision (fail-open), so the hook never blocks everything.
+protected files (lists in AGENTS.md, "Protected files and dangerous commands").
+Reads the hook JSON payload on stdin; denies via {"decision": "deny", ...} on
+stdout. Internal errors fail open so the hook never blocks everything.
 """
 import json
 import re
@@ -71,5 +68,4 @@ def main() -> None:
 try:
     main()
 except Exception:
-    # fail-open: the hook must not block every call because of an internal error
     pass

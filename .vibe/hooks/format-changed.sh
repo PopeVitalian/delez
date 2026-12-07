@@ -1,12 +1,8 @@
 #!/bin/sh
-# post_tool hook "format-changed": after a source file is edited, run the
-# formatter/linter only on that file.
-#   frontend/src/**/*.js, *.vue -> eslint --fix
-#   backend/**/*.cs             -> dotnet format backend --include <file>
-#   backend.tests/**/*.cs       -> dotnet format backend.tests --include <file>
-# Reads the JSON hook payload on stdin and takes tool_input.file_path from it.
-# Emits a structured JSON with additional_context when the formatter changed
-# something or reported errors, so the agent immediately sees the lint output.
+# post_tool hook "format-changed": after an edit, format only the changed file
+# (frontend/src -> eslint --fix, backend|backend.tests -> dotnet format --include).
+# Reads the hook JSON payload on stdin (tool_input.file_path); emits
+# additional_context when the formatter changed something or failed.
 
 payload=$(cat)
 file=$(printf '%s' "$payload" | jq -r '.tool_input.file_path // empty')

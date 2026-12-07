@@ -59,6 +59,7 @@ cd frontend && npm run build
 - **Backend (C#):** PascalCase classes/methods, Slovenian domain names (`Strosek`, `Skupina`, `Nakazilo`); async methods end with `Async`; responses are `record` DTOs, requests are classes with `DataAnnotations` in `backend/Dto/`; business logic in `backend/Domain/` as pure static methods (no EF, easily testable); data access in `backend/Services/` (register in `Program.cs` with `AddScoped`); group controllers extend `SkupinaControllerBase` and always check `PreberiUporabnikId` + `DostopService.PreveriAsync` + `OdgovorZaDostop`, with `[ProducesResponseType]` for 200/201/400/401/403/404.
 - **Frontend (Vue 3):** `<script setup>`, Slovenian variable/function names; API calls only through the shared axios client in `src/api/*.js`; new pages in `src/views/` + route in `src/router/index.js`; Vuetify components.
 - **Tests:** xUnit in `backend.tests/`, one class per feature (`XxxTests.cs`), test names in Slovenian, pattern `Kaj_SoPogoji_TorejRezultat`.
+- **Comments** in code and config files: short and factual, only what is not obvious from the code itself — no deliberation, no restating the obvious.
 - Commit messages and PR descriptions in Slovenian.
 
 ## Rule before submitting changes

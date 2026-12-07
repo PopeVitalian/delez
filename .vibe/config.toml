@@ -1,8 +1,7 @@
-# Project configuration of Mistral Vibe for the Delež repository.
-# Security limits and MCP are documented in AGENTS.md ("Security" and "MCP").
-# This file is only loaded when the folder is trusted — see AGENTS.md.
+# Mistral Vibe project config for Delež — see AGENTS.md ("Security", "MCP").
+# Loaded only when the folder is trusted.
 
-# --- Sensitive files: .env, secrets, private keys (denylist wins over allowlist) ---
+# Sensitive files (.env, secrets, private keys): denylist wins over allowlist.
 [tools.read_file]
 allowlist = ["**/.env.example"]
 denylist = [
@@ -53,7 +52,7 @@ denylist = [
   "**/id_ed25519*",
 ]
 
-# --- Dangerous shell commands (complements the guard hook) ---
+# Dangerous shell commands (complements the guard hook).
 [tools.bash]
 denylist = [
   "rm -rf *",
@@ -71,10 +70,9 @@ denylist = [
   "dd *of=/dev/*",
 ]
 
-# --- MCP server: GitHub (repository, issues, PRs) ---
-# The token is NOT stored here: the server reads GITHUB_PERSONAL_ACCESS_TOKEN
-# from the environment (an exported variable or ~/.vibe/.env). Equivalent
-# for other tools is configured in .mcp.json.
+# GitHub MCP server (repo, issues, PRs). Token is read from the environment
+# variable GITHUB_PERSONAL_ACCESS_TOKEN, never stored here. .mcp.json has
+# the same server for other tools.
 [[mcp_servers]]
 name = "github"
 transport = "stdio"

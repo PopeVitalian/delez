@@ -1,17 +1,15 @@
-# Hooks of the Delež project — see AGENTS.md ("Security") for details.
+# Delež project hooks — details in AGENTS.md ("Security").
 
-# After every successful file edit, run the formatter/linter only on the
-# changed files: eslint --fix (frontend/src), dotnet format (backend).
+# After each edit: formatter/linter on the changed file only.
 [[hooks]]
 name = "format-changed"
 type = "post_tool"
 match = "re:edit|write_file"
 command = "sh .vibe/hooks/format-changed.sh"
 timeout = 180
-description = "Formatter/linter on changed files (eslint --fix, dotnet format)"
+description = "eslint --fix / dotnet format on changed files"
 
-# Block dangerous commands (rm -rf, git push --force, ...) and writes to
-# protected files (.env, migrations, .github/workflows, ...).
+# Block dangerous commands and writes to protected files.
 [[hooks]]
 name = "guard"
 type = "pre_tool"
