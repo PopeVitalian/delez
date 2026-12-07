@@ -1,40 +1,37 @@
 #!/usr/bin/env python3
-"""pre_tool hook "guard" (strict): blokira nevarne ukaze in pisanje v
-zaščitene datoteke. Seznam je dokumentiran v AGENTS.md (razdelek
-"Zaščitene datoteke in nevarni ukazi").
-
-Na stdin prejme JSON payload hooka. Odločitev sporoči z exit 0 in
-{"decision": "deny", "reason": ...} na stdout. Ob interni napaki
-izstopi z 0 brez odločitve (fail-open), da hook ne blokira vsega.
+"""pre_tool hook "guard" (strict): blocks dangerous commands and writes to
+protected files (lists in AGENTS.md, "Protected files and dangerous commands").
+Reads the hook JSON payload on stdin; denies via {"decision": "deny", ...} on
+stdout. Internal errors fail open so the hook never blocks everything.
 """
 import json
 import re
 import sys
 
-NEVARNI_UKAZI = [
-    (r"\brm\s+[^;|&]*-[a-zA-Z]*r[a-zA-Z]*f", "rm -rf (rekurzivno brisanje)"),
-    (r"\brm\s+[^;|&]*-[a-zA-Z]*f[a-zA-Z]*r", "rm -fr (rekurzivno brisanje)"),
+DANGEROUS_COMMANDS = [
+    (r"\brm\s+[^;|&]*-[a-zA-Z]*r[a-zA-Z]*f", "rm -rf (recursive delete)"),
+    (r"\brm\s+[^;|&]*-[a-zA-Z]*f[a-zA-Z]*r", "rm -fr (recursive delete)"),
     (r"\bgit\s+push\b[^;|&]*(--force|\s-f\b)", "git push --force"),
     (r"\bgit\s+reset\s+--hard", "git reset --hard"),
     (r"\bgit\s+clean\s+-[a-zA-Z]*f[a-zA-Z]*d", "git clean -fd"),
     (r"\bdotnet\s+ef\s+database\s+drop", "dotnet ef database drop"),
-    (r"\bdocker\s+(compose\s+down|system\s+prune)\b[^;|&]*-[a-zA-Z]*v", "docker ... -v (brisanje podatkov)"),
+    (r"\bdocker\s+(compose\s+down|system\s+prune)\b[^;|&]*-[a-zA-Z]*v", "docker ... -v (deletes data)"),
     (r"\bmkfs\b", "mkfs"),
-    (r"\bdd\b[^;|&]*of=/dev/", "dd na /dev"),
-    (r"\b(cat|less|more|head|tail|nl|cp|mv|scp)\b[^;|&]*\.env(\s|\.|$)", "dostop do .env prek shella"),
-    (r">\s*/dev/sd[a-z]", "pisanje na disk"),
+    (r"\bdd\b[^;|&]*of=/dev/", "dd onto /dev"),
+    (r"\b(cat|less|more|head|tail|nl|cp|mv|scp)\b[^;|&]*\.env(\s|\.|$)", "accessing .env through the shell"),
+    (r">\s*/dev/sd[a-z]", "writing to a disk"),
 ]
 
-ZASCITENE_DATOTEKE = [
-    (r"(^|/)backend/Data/Migrations/", "migracije (samo prek dotnet ef migrations add)"),
-    (r"(^|/)\.github/workflows/", "CI cevovod"),
-    (r"(^|/)\.env(\.|$)", ".env datoteka"),
+PROTECTED_FILES = [
+    (r"(^|/)backend/Data/Migrations/", "migrations (only via dotnet ef migrations add)"),
+    (r"(^|/)\.github/workflows/", "CI pipeline"),
+    (r"(^|/)\.env(\.|$)", ".env file"),
     (r"(^|/)secrets\.json$", "secrets.json"),
-    (r"\.(pem|key)$", "zasebni ključ"),
-    (r"(^|/)id_(rsa|ed25519)", "SSH ključ"),
+    (r"\.(pem|key)$", "private key"),
+    (r"(^|/)id_(rsa|ed25519)", "SSH key"),
     (r"(^|/)docker-compose\.yml$", "docker-compose.yml"),
-    (r"(^|/)backend/appsettings[^/]*\.json$", "appsettings (konfiguracija okolja)"),
-    (r"\.csproj$", "projektna datoteka (.csproj)"),
+    (r"(^|/)backend/appsettings[^/]*\.json$", "appsettings (environment config)"),
+    (r"\.csproj$", "project file (.csproj)"),
 ]
 
 
@@ -50,26 +47,25 @@ def main() -> None:
 
     if tool.endswith("bash") or tool.endswith("process_start"):
         cmd = tool_input.get("command", "")
-        for vzorec, opis in NEVARNI_UKAZI:
-            if re.search(vzorec, cmd):
+        for pattern, what in DANGEROUS_COMMANDS:
+            if re.search(pattern, cmd):
                 deny(
-                    f"Nevaren ukaz ({opis}) je blokiran (hook guard, glej AGENTS.md). "
-                    "Če ga res potrebuješ, ga poženi ročno izven agenta."
+                    f"Dangerous command ({what}) is blocked (guard hook, see AGENTS.md). "
+                    "If you really need it, run it manually outside the agent."
                 )
     elif tool.endswith("edit") or tool.endswith("write_file"):
         path = tool_input.get("file_path", "")
         if path.endswith(".env.example"):
             return
-        for vzorec, kaj in ZASCITENE_DATOTEKE:
-            if re.search(vzorec, path):
+        for pattern, what in PROTECTED_FILES:
+            if re.search(pattern, path):
                 deny(
-                    f"{path}: spreminjanje ({kaj}) je dovoljeno samo z izrecno "
-                    "potrditvijo uporabnika (glej AGENTS.md)."
+                    f"{path}: modifying {what} requires explicit user confirmation "
+                    "(see AGENTS.md)."
                 )
 
 
 try:
     main()
 except Exception:
-    # fail-open: hook ne sme blokirati vseh klicev zaradi interne napake
     pass

@@ -1,88 +1,89 @@
 # AGENTS.md — Delež
 
-Repozitorij je pripravljen za delo s kodirnim agentom **Mistral Vibe** (projektna konfiguracija v `.vibe/`, skill-i v `.agents/skills/`, MCP strežniki v `.mcp.json` / `.vibe/config.toml`). Navodila veljajo za agenta in človeka.
+This repository is prepared for agent-based development with **Mistral Vibe** (project config in `.vibe/`, skills in `.agents/skills/`, MCP servers in `.mcp.json` / `.vibe/config.toml`). These instructions apply to the agent and to humans.
 
-## Ukazi (namestitev, zagon, lint, testi)
+## Commands (setup, run, lint, tests)
 
-Predpostavke: .NET 10 SDK, Node.js 22+, Docker Desktop.
+Prerequisites: .NET 10 SDK, Node.js 22+, Docker Desktop.
 
 ```bash
-# Namestitev (ob prvem klonu)
-cp .env.example .env                 # če .env še ne obstaja
+# Setup (first clone)
+cp .env.example .env                 # if .env does not exist yet
 dotnet tool restore                  # dotnet-ef
 cd frontend && npm install && cd ..
 
-# Baza (PostgreSQL prek Dockerja) in migracije
+# Database (PostgreSQL via Docker) and migrations
 docker compose up -d
 dotnet ef database update --project backend
 
-# Zagon lokalno
+# Run locally
 dotnet run --project backend         # API: http://localhost:5000, Swagger: /swagger
-cd frontend && npm run dev           # aplikacija: http://localhost:5173
+cd frontend && npm run dev           # app: http://localhost:5173
 
-# Lint — vedno pred oddajo sprememb
-dotnet format --verify-no-changes    # backend (preveri slog)
+# Lint — always before committing
+dotnet format --verify-no-changes    # backend (style check)
 cd frontend && npm run lint          # frontend (ESLint)
 
-# Testi in build
+# Tests and build
 dotnet test backend.tests -c Release
 dotnet publish backend -c Release -o publish
 cd frontend && npm run build
 ```
 
-## Struktura projekta
+## Project structure
 
 ```
 ├── frontend/          # Vue 3 + Vite + Vuetify + Pinia SPA
-│   └── src/           # api/ (axios klici), views/, components/, router/, stores/, utils/
+│   └── src/           # api/ (axios calls), views/, components/, router/, stores/, utils/
 ├── backend/           # ASP.NET Core Web API (.NET 10)
-│   └── Controllers/ Services/ Domain/ Dto/ Models/ Data/ (EF Core + migracije)
-├── backend.tests/     # xUnit testi poslovne logike
-├── docs/              # 01–07 zasnova/obseg/model/arhitektura/zgodbe/wireframes/pregled
-│   ├── adr/           # arhitekturne odločitve (ADRs)
-│   └── specs/         # specifikacije funkcionalnosti (spec.md, plan.md, tasks.md)
-├── .agents/skills/    # skill-i za ponovljive postopke (agent jih naloži po potrebi)
-├── .vibe/             # konfiguracija agenta: config.toml, hooks.toml, hooks/
-├── .mcp.json          # MCP strežniki (GitHub) — berljivo tudi za druga orodja
-├── docker-compose.yml # samo baza PostgreSQL
+│   └── Controllers/ Services/ Domain/ Dto/ Models/ Data/ (EF Core + migrations)
+├── backend.tests/     # xUnit tests for the business logic
+├── docs/              # 01–07 design/scope/model/architecture/stories/wireframes/review
+│   ├── adr/           # architecture decision records (ADRs)
+│   └── specs/         # feature specs (spec.md, plan.md, tasks.md)
+├── .agents/skills/    # skills for repeatable procedures (the agent loads them on demand)
+├── .vibe/             # agent project config: config.toml, hooks.toml, hooks/
+├── .mcp.json          # MCP servers (GitHub) — also readable by other tools
+├── docker-compose.yml # only the PostgreSQL database
 └── Delez.slnx
 ```
 
-## Dokumentacija — kdaj jo prebrati
+## Documentation — when to read it
 
-- Za kontekst o projektu preberi `docs/01`–`docs/07` (še posebej `04` arhitektura in `07` pregled prevzetega projekta).
-- Ob **novi funkcionalnosti vedno najprej preberi** `docs/05-uporabniske-zgodbe.md` (poišči ustrezen US-xx in njegove acceptance criteria) in `docs/03-podatkovni-model.md`; specifikacijo nove funkcionalnosti zapiši v `docs/specs/NNN-<ime>/{spec.md,plan.md,tasks.md}`.
-- Pred arhitekturno odločitvijo preberi obstoječe ADR-je v `docs/adr/`; novo odločitev zapiši kot nov ADR (skill `nov-adr`).
+- For project context, read `docs/01`–`docs/07` (especially `04` architecture and `07` review of the taken-over project).
+- Before implementing a **new feature, always read first** `docs/05-uporabniske-zgodbe.md` (find the matching US-xx and its acceptance criteria) and `docs/03-podatkovni-model.md`; write the feature specification to `docs/specs/NNN-<name>/{spec.md,plan.md,tasks.md}`.
+- Before an architectural decision, read the existing ADRs in `docs/adr/`; record a new decision as a new ADR (skill `new-adr`).
 
-## Konvencije kodiranja in poimenovanja
+## Coding and naming conventions
 
-- **Backend (C#):** PascalCase razredi/metode, slovenska domenska imena (`Strosek`, `Skupina`, `Nakazilo`); asinhrone metode končajo z `Async`; odgovori so `record` DTO, zahtevki razredi z `DataAnnotations` v `backend/Dto/`; poslovna logika v `backend/Domain/` kot čiste statične metode (brez EF, enostavno testabilne); dostop do podatkov v `backend/Services/` (registracija v `Program.cs` z `AddScoped`); kontrolerji za skupine nasledijo `SkupinaControllerBase` in vedno preverijo `PreberiUporabnikId` + `DostopService.PreveriAsync` + `OdgovorZaDostop`, z `[ProducesResponseType]` za 200/201/400/401/403/404.
-- **Frontend (Vue 3):** `<script setup>`, slovenska imena spremenljivk/funkcij; API klici samo prek skupnega axios odjemalca v `src/api/*.js`; nove strani v `src/views/` + ruta v `src/router/index.js`; komponente iz Vuetify.
-- **Testi:** xUnit v `backend.tests/`, en razred na funkcionalnost (`XxxTests.cs`), imena testov `Kaj_SoPogoji_TorejRezultat`.
-- Sporočila commitov in opisi PR v slovenščini.
+- **Backend (C#):** PascalCase classes/methods, Slovenian domain names (`Strosek`, `Skupina`, `Nakazilo`); async methods end with `Async`; responses are `record` DTOs, requests are classes with `DataAnnotations` in `backend/Dto/`; business logic in `backend/Domain/` as pure static methods (no EF, easily testable); data access in `backend/Services/` (register in `Program.cs` with `AddScoped`); group controllers extend `SkupinaControllerBase` and always check `PreberiUporabnikId` + `DostopService.PreveriAsync` + `OdgovorZaDostop`, with `[ProducesResponseType]` for 200/201/400/401/403/404.
+- **Frontend (Vue 3):** `<script setup>`, Slovenian variable/function names; API calls only through the shared axios client in `src/api/*.js`; new pages in `src/views/` + route in `src/router/index.js`; Vuetify components.
+- **Tests:** xUnit in `backend.tests/`, one class per feature (`XxxTests.cs`), test names in Slovenian, pattern `Kaj_SoPogoji_TorejRezultat`.
+- **Comments** in code and config files: short and factual, only what is not obvious from the code itself — no deliberation, no restating the obvious.
+- Commit messages and PR descriptions in Slovenian.
 
-## Pravilo pred oddajo sprememb
+## Rule before submitting changes
 
-Agent **mora pred vsakim commitom/PR zagnati** `dotnet format --verify-no-changes`, `dotnet test backend.tests -c Release` in `cd frontend && npm run lint` (ukazi zgoraj). Če kateri koli pade, najprej popravi, šele nato commitaj in odpri PR. CI cevovod `.github/workflows/ci-cd.yml` mora ostati zelen. Delaš v svoji veji (`feat/...`, `fix/...`), v `main` se združuje prek pull requesta.
+The agent **must run** `dotnet format --verify-no-changes`, `dotnet test backend.tests -c Release` and `cd frontend && npm run lint` before every commit/PR (commands above). If anything fails, fix it first, then commit and open the PR. The CI pipeline `.github/workflows/ci-cd.yml` must stay green. Work on your own branch (`feat/...`, `fix/...`); merge into `main` via a pull request.
 
-## Zaščitene datoteke in nevarni ukazi
+## Protected files and dangerous commands
 
-Agent **ne sme spreminjati brez izrecne potrditve uporabnika** (blokira ga hook `.vibe/hooks/guard.py`):
+The agent **must not modify these without explicit user confirmation** (enforced by hook `.vibe/hooks/guard.py`):
 
-- `backend/Data/Migrations/**` (migracije — vedno samo prek `dotnet ef migrations add`)
-- `.github/workflows/**` (CI cevovod)
-- `.env`, `.env.*` (razen `.env.example`), `secrets.json`, zasebni ključi (`*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`)
-- `docker-compose.yml`, `backend/appsettings*.json`, `*.csproj` (konfiguracija okolja in odvisnosti)
+- `backend/Data/Migrations/**` (migrations — only via `dotnet ef migrations add`)
+- `.github/workflows/**` (CI pipeline)
+- `.env`, `.env.*` (except `.env.example`), `secrets.json`, private keys (`*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`)
+- `docker-compose.yml`, `backend/appsettings*.json`, `*.csproj` (environment configuration and dependencies)
 
-Nevarni ukazi, ki jih agent ne sme izvajati: `rm -rf`/`rm -fr`, `git push --force`/`-f`, `git reset --hard`, `git clean -fd`, `dotnet ef database drop`, `docker compose down -v`, `docker system prune -f`, `mkfs`, `dd ... of=/dev/...`, branje `.env` prek shella.
+Dangerous commands the agent must not run: `rm -rf`/`rm -fr`, `git push --force`/`-f`, `git reset --hard`, `git clean -fd`, `dotnet ef database drop`, `docker compose down -v`, `docker system prune -f`, `mkfs`, `dd ... of=/dev/...`, reading `.env` through the shell.
 
-## Varnost (`.vibe/config.toml`, `.vibe/hooks.toml`)
+## Security (`.vibe/config.toml`, `.vibe/hooks.toml`)
 
-- `denylist` za branje/pisanje `.env`, ključev in `secrets.json` v `[tools.read_file]`/`[tools.edit]`/`[tools.write_file]`; `denylist` nevarnih ukazov v `[tools.bash]`.
-- Hook `format-spremembe` (post_tool) po vsakem urejanju požene formatter/linter samo na spremenjenih datotekah: `eslint --fix` za `frontend/src/**`, `dotnet format --include` za `backend/**` in `backend.tests/**`.
-- Hook `guard` (pre_tool, strict) blokira nevarne ukaze in pisanje v zaščitene datoteke (glej zgoraj).
-- Mapa mora biti zaupana (trusted), da Vibe naloži projektni `.vibe/` (prvi zagon vpraša za zaupanje / `/trusted-folders`).
+- `denylist` for reading/writing `.env`, keys and `secrets.json` in `[tools.read_file]`/`[tools.edit]`/`[tools.write_file]`; `denylist` of dangerous commands in `[tools.bash]`.
+- Hook `format-changed` (post_tool) runs the formatter/linter after every edit, only on the changed files: `eslint --fix` for `frontend/src/**`, `dotnet format --include` for `backend/**` and `backend.tests/**`.
+- Hook `guard` (pre_tool, strict) blocks dangerous commands and writes to protected files (see above).
+- The folder must be trusted for Vibe to load the project `.vibe/` (the first launch asks, or use `/trusted-folders`).
 
 ## MCP
 
-`.mcp.json` (in enakovredno `[[mcp_servers]]` v `.vibe/config.toml`) konfigurirata **GitHub MCP strežnik** (`@modelcontextprotocol/server-github`) za dostop do repozitorija, issuejev in PR-jev. Žetonov in gesel NE pišemo v konfiguracijo — strežnik prebere `GITHUB_PERSONAL_ACCESS_TOKEN` iz okoljske spremenljivke (npr. iz `~/.vibe/.env` ali izvoženo v terminalu).
+`.mcp.json` (and equivalently `[[mcp_servers]]` in `.vibe/config.toml`) configures the **GitHub MCP server** (`@modelcontextprotocol/server-github`) for access to the repository, issues and PRs. Tokens are never written into the config — the server reads `GITHUB_PERSONAL_ACCESS_TOKEN` from an environment variable (e.g. `~/.vibe/.env` or an exported variable).
