@@ -17,6 +17,26 @@ export DELEZ_AGENT_PASSWORD=...
 npm start            # stdio strežnik (node dist/index.js)
 ```
 
+## Lokalni zagon z Dockerjem (preverjeno end-to-end)
+
+```bash
+# 1) baza prek Docker Compose iz korena repozitorija (če je 5432 zaseden, uporabi POSTGRES_PORT)
+POSTGRES_PORT=5433 docker compose up -d      # delez-db mora kazati "healthy"
+
+# 2) migracije + backend; če je host port baze drugačen kot 5432, ga sporoči prek okoljske spremenljivke
+export ConnectionStrings__Privzeta="Host=localhost;Port=5433;Database=delez;Username=delez;Password=delez"
+dotnet ef database update --project backend
+dotnet run --project backend                  # API na http://localhost:5000
+
+# 3) račun agenta in MCP strežnik
+curl -X POST http://localhost:5000/api/auth/registracija -H 'Content-Type: application/json' \
+  -d '{"ime":"MCP agent","email":"mcp-agent@lokalno.si","geslo":"AgentGeslo123!"}'
+cd mcp-server && npm install && npm run build
+DELEZ_API_URL=http://localhost:5000/api DELEZ_AGENT_EMAIL=mcp-agent@lokalno.si DELEZ_AGENT_PASSWORD='AgentGeslo123!' npm run demo
+```
+
+Preverjeno lokalno: `docker compose up -d` (PostgreSQL 18, healthy), migracije, backend na `:5000`, registracija agenta (201) in demo (`npm run demo`) — `add_expense` uspešno ustvari strošek, `get_expenses`/`get_history` ga potrdita (read-after-write prek MCP).
+
 Ločen račun za agenta ustvarite enkrat prek obstoječe registracije:
 
 ```bash
