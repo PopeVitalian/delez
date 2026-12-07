@@ -75,6 +75,14 @@ Cevovod se sproži ob vsakem pull requestu v `main` in ob vsakem pushu v `main` 
 3. **test** — požene 15 xUnit testov poslovne logike (delitev stroškov, izračun stanj, predlog nakazil) in shrani poročilo o pokritosti kode kot artefakt.
 4. **deploy** — samo ob pushu v `main` in samo, če so lint, build in test uspešni: frontend se iz artefakta gradnje namesti na Netlify, backend pa prek deploy hooka na Render (okolje `production`).
 
+## Delo z agentom (Mistral Vibe)
+
+Repozitorij je pripravljen za agentno programiranje — začni v [`AGENTS.md`](AGENTS.md) (ukazi, konvencije, zaščitene datoteke, varnost). Dodatno:
+
+- `.agents/skills/` — ponovljivi postopki (npr. `nova-api-koncna-tocka`, `nov-adr`, `nova-stran-frontend`)
+- `.vibe/config.toml` + `.vibe/hooks.toml` — varnostne omejitve in hooki (samodejni lint/format ob urejanju, blokada nevarnih ukazov)
+- `.mcp.json` — MCP strežnik GitHub (žeton prek okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN`)
+
 ## Dokumentacija
 
 1. [Zasnova rešitve](docs/01-zasnova-resitve.md)
