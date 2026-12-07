@@ -1,0 +1,19 @@
+{
+  "name": "delez-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP strežnik, ki kodirnemu agentu omogoča uporabo aplikacije Delež prek njenega REST API-ja",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "demo": "node examples/demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}

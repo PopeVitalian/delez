@@ -78,3 +78,13 @@ name = "github"
 transport = "stdio"
 command = "npx"
 args = ["-y", "@modelcontextprotocol/server-github"]
+
+# MCP strežnik aplikacije Delež (mcp-server/) — agent uporablja aplikacijo prek API-ja.
+# Najprej: cd mcp-server && npm install && npm run build.
+# DELEZ_API_URL / DELEZ_AGENT_EMAIL / DELEZ_AGENT_PASSWORD se preberejo iz okolja
+# (npr. ~/.vibe/.env) — poverilnice nikoli ne pišemo sem. Glej mcp-server/README.md.
+[[mcp_servers]]
+name = "delez"
+transport = "stdio"
+command = "node"
+args = ["mcp-server/dist/index.js"]

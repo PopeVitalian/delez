@@ -94,7 +94,8 @@ Pregled datotek za agenta (kaj je kje):
 | `.agents/skills/` | ponovljivi postopki za agenta: `new-api-endpoint` (nov API endpoint), `new-adr` (nov arhitekturni odločitev), `new-frontend-page` (nova stran/komponenta) — vsak `SKILL.md` ima frontmatter `name` + `description` |
 | `.vibe/config.toml` | projektna konfiguracija Vibe: varnostne omejitve (denylist `.env`/ključev/nevarnih ukazov) in MCP strežnik GitHub |
 | `.vibe/hooks.toml` + `.vibe/hooks/` | hooki: `format-changed` (po urejanju samodejno formatter/linter na spremenjenih datotekah), `guard` (blokada nevarnih ukazov in pisanja v zaščitene datoteke) |
-| `.mcp.json` | MCP strežnik GitHub (`@modelcontextprotocol/server-github`) za druga orodja; žeton prek okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN` (nikoli v konfiguraciji) |
+| `.mcp.json` | MCP strežniki za agenta: `github` (`@modelcontextprotocol/server-github`, žeton prek `GITHUB_PERSONAL_ACCESS_TOKEN`) in `delez` (lastni strežnik iz `mcp-server/`, poverilnice prek `DELEZ_*` okoljskih spremenljivk — nikoli v konfiguraciji) |
+| `mcp-server/` | lastni MCP strežnik (TypeScript SDK, stdio), prek katerega agent uporablja aplikacijo prek njenega REST API-ja — 8 orodij (branje/pisanje), 2 vira; zagon in orodja v `mcp-server/README.md` |
 | `docs/specs/` | specifikacije funkcionalnosti po specifikacijskem toku (`spec.md`, `plan.md`, `tasks.md`) |
 
 ## Dokumentacija
