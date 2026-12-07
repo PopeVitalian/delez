@@ -1,0 +1,82 @@
+# Projektna konfiguracija Mistral Vibe za repozitorij Delež.
+# Varnostne omejitve in MCP so opisane v AGENTS.md (razdelka "Varnost" in "MCP").
+# Ta datoteka se naloži samo, če je mapa zaupana (trusted) — glej AGENTS.md.
+
+# --- Občutljive datoteke: .env, secrets, zasebni ključi (denylist zmaga pred allowlist) ---
+[tools.read_file]
+allowlist = ["**/.env.example"]
+denylist = [
+  "**/.env",
+  "**/.env.local",
+  "**/.env.*.local",
+  "**/.env.production",
+  "**/.env.development",
+  "**/.env.test",
+  "**/secrets.json",
+  "**/*.pem",
+  "**/*.key",
+  "**/id_rsa",
+  "**/id_rsa.pub",
+  "**/id_ed25519",
+  "**/id_ed25519.pub",
+]
+
+[tools.write_file]
+allowlist = ["**/.env.example"]
+denylist = [
+  "**/.env",
+  "**/.env.local",
+  "**/.env.*.local",
+  "**/.env.production",
+  "**/.env.development",
+  "**/.env.test",
+  "**/secrets.json",
+  "**/*.pem",
+  "**/*.key",
+  "**/id_rsa*",
+  "**/id_ed25519*",
+]
+
+[tools.edit]
+allowlist = ["**/.env.example"]
+denylist = [
+  "**/.env",
+  "**/.env.local",
+  "**/.env.*.local",
+  "**/.env.production",
+  "**/.env.development",
+  "**/.env.test",
+  "**/secrets.json",
+  "**/*.pem",
+  "**/*.key",
+  "**/id_rsa*",
+  "**/id_ed25519*",
+]
+
+# --- Nevarni ukazi v shellu (dopolnjuje hook guard.py) ---
+[tools.bash]
+denylist = [
+  "rm -rf *",
+  "rm -rf /*",
+  "rm -fr *",
+  "git push --force*",
+  "git push -f *",
+  "git reset --hard*",
+  "git clean -fd*",
+  "dotnet ef database drop*",
+  "docker compose down -v*",
+  "docker compose down --volumes*",
+  "docker system prune*",
+  "mkfs*",
+  "dd *of=/dev/*",
+]
+
+# --- MCP strežnik: GitHub (repozitorij, issueji, PR-ji) ---
+# Žeton se NE shranjuje sem: strežnik prebere GITHUB_PERSONAL_ACCESS_TOKEN
+# iz okolja (izvožena spremenljivka ali ~/.vibe/.env). Enakovredno za
+# druga orodja je konfigurirano v .mcp.json.
+[[mcp_servers]]
+name = "github"
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
